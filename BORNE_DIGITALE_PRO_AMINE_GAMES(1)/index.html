@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Amine Games & Services | Borne Digitale PRO</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>🎮 AMINE GAMES & SERVICES</h1>
+<p>Borne digitale professionnelle</p>
+</header>
+
+<input type="text" id="search" placeholder="🔍 Rechercher un jeu..." onkeyup="searchGame()">
+
+<div id="grid"></div>
+
+<div class="cart">
+<h2>🛒 Panier (<span id="count">0</span>)</h2>
+<div id="cart"></div>
+<h3>Total : <span id="total">0</span> DH</h3>
+<button onclick="confirmOrder()">Confirmer & Imprimer</button>
+</div>
+
+<div id="ticket"></div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

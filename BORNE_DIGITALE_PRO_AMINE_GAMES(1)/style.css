@@ -1,0 +1,8 @@
+body{margin:0;font-family:Segoe UI;background:#0b0b0b;color:white}
+header{text-align:center;padding:20px;background:#000;border-bottom:4px solid #ffcc00}
+#search{width:90%;margin:15px auto;display:block;padding:15px;border-radius:30px;border:none;font-size:18px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:20px;padding:20px}
+.card{background:#1e1e1e;border-radius:16px;padding:10px;text-align:center;cursor:pointer;transition:.3s}
+.card:hover{transform:scale(1.08);border:2px solid #ffcc00}
+.card img{width:100%;height:200px;object-fit:cover;border-radius:12px}
+.cart{position:fixed;right:0;top:0;width:320px;height:100%;background:#111;padding:15px;overflow:auto}

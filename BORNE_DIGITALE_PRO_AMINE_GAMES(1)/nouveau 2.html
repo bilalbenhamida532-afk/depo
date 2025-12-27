@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amine Games & Services – Borne Digitale</title>
+
+    <style>
+        :root {
+            --accent: #ffcc00;
+            --bg: #0b0b0b;
+            --card: #1e1e1e;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: var(--bg);
+            color: white;
+        }
+
+        header {
+            background: black;
+            padding: 20px;
+            text-align: center;
+            border-bottom: 4px solid var(--accent);
+        }
+
+        header h1 {
+            margin: 0;
+            color: var(--accent)
+        }
+
+        .page {
+            display: none;
+            height: calc(100vh - 90px)
+        }
+
+        .active {
+            display: flex
+        }
+
+        /* GENERIC */
+        .center {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 25px;
+            width: 100%;
+        }
+
+        .box {
+            background: var(--card);
+            padding: 30px;
+            width: 260px;
+            text-align: center;
+            border-radius: 16px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .box:hover {
+            border-color: var(--accent);
+            transform: scale(1.05)
+        }
+
+        .back {
+            position: absolute;
+            left: 20px;
+            top: 110px;
+            background: #444;
+            padding: 12px 18px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        /* CART */
+        .cart {
+            position: fixed;
+            right: 0;
+            top: 90px;
+            width: 330px;
+            height: calc(100vh - 90px);
+            background: #111;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-header {
+            padding: 18px;
+            background: #1a1a1a;
+            font-size: 1.2rem;
+        }
+
+        .cart-items {
+            flex: 1;
+            overflow-y: auto;
+            padding: 15px;
+        }
+
+        .cart-item {
+            background: #1f1f1f;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .cart-footer {
+            padding: 20px;
+            border-top: 1px solid #333;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .confirm {
+            background: var(--accent);
+            font-weight: bold
+        }
+
+        .cancel {
+            background: #e74c3c;
+            color: white;
+            margin-top: 10px
+        }
+
+        /* PRINT */
+        @media print {
+            body * {
+                visibility: hidden
+            }
+
+            #ticket,
+            #ticket * {
+                visibility: visible
+            }
+
+            #ticket {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 80mm;
+                background: white;
+                color: black;
+                font-family: Courier New;
+                padding: 5mm;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>AMINE GAMES & SERVICES</h1>
+    </header>
+
+    <!-- PAGE 1 : MAIN CATEGORIES -->
+    <div class="page active" id="main">
+        <div class="center">
+
+            <div class="box" onclick="openSub('ps')">
+                <img src="playstation.jpg" alt="PlayStation" class="box-img">
+                <span>🎮 PLAYSTATION</span>
+            </div>
+            <div class="box" onclick="openSub('xbox')">
+                <img src="xbox.png" alt="Xbox" class="box-img">
+                <span>🟢 XBOX</span>
+            </div>
+
+            <div class="box" onclick="openSub('nintendo')">
+                <img src="nintendo.png" alt="Nintendo" class="box-img">
+                <span>🔴 NINTENDO</span>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PAGE 2 : SUB CATEGORIES -->
+    <div class="page" id="subs">
+        <div class="back" onclick="goMain()">⬅ Retour</div>
+        <div class="center" id="subContainer"></div>
+    </div>
+
+    <!-- PAGE 3 : GAMES -->
+    <div class="page" id="games">
+        <div class="back" onclick="goSubs()">⬅ Retour</div>
+        <div class="center" id="gameContainer"></div>
+    </div>
+
+    <!-- CART -->
+    <div class="cart">
+        <div class="cart-header">🛒 Panier (<span id="count">0</span>)</div>
+        <div class="cart-items" id="cart"></div>
+        <div class="cart-footer">
+            <h2>Total : <span id="total">0</span> DH</h2>
+            <button class="btn confirm" onclick="confirmOrder()">Confirmer & Imprimer</button>
+            <button class="btn cancel" onclick="resetCart()">Annuler</button>
+        </div>
+    </div>
+
+    <div id="ticket"></div>
+
+    <script>
+        const subs = {
+            ps: ["PSP", "PSVITA", "PS1", "PS2", "PS3", "PS4"],
+            xbox: ["XBOX Classic", "XBOX 360", "XBOX 360 Kinect"],
+            nintendo: ["DS", "3DS", "GameCube", "Wii", "WiiU", "Switch"]
+        };
+
+        const games = {
+            "PSP": [["God of War", 80], ["GTA Vice City", 70], ["Tekken 6", 60]],
+            "PSVITA": [["Uncharted", 150], ["FIFA", 140]],
+            "PS1": [["Tekken 3", 40], ["Crash Bandicoot", 35]],
+            "PS2": [["GTA San Andreas", 50], ["God of War 2", 60]],
+            "PS3": [["GTA IV", 120], ["Uncharted 3", 130]],
+            "PS4": [["GTA V", 200], ["FIFA 23", 250]],
+            "XBOX Classic": [["Halo", 100], ["Ninja Gaiden", 90]],
+            "XBOX 360": [["GTA V", 180], ["Forza Horizon", 150]],
+            "XBOX 360 Kinect": [["Kinect Sports", 120]],
+            "DS": [["Mario Kart DS", 200]],
+            "3DS": [["Pokémon Soleil", 250]],
+            "GameCube": [["Smash Bros", 300]],
+            "Wii": [["Wii Sports", 100]],
+            "WiiU": [["Mario Kart 8", 220]],
+            "Switch": [["Zelda BOTW", 500], ["Mario Kart 8 Deluxe", 450]]
+        };
+
+        let currentBrand = "";
+        let currentSub = "";
+        let cart = [];
+        let sales = JSON.parse(localStorage.getItem("sales")) || [];
+
+        function showPage(id) {
+            document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+        }
+
+        function openSub(brand) {
+            currentBrand = brand;
+            subContainer.innerHTML = "";
+            subs[brand].forEach(s => {
+                subContainer.innerHTML += `<div class="box" onclick="openGames('${s}')">${s}</div>`;
+            });
+            showPage("subs");
+        }
+
+        function openGames(sub) {
+            currentSub = sub;
+            gameContainer.innerHTML = "";
+            games[sub].forEach(g => {
+                gameContainer.innerHTML += `
+        <div class="box" onclick="add('${g[0]}',${g[1]})">
+            ${g[0]}<br><b>${g[1]} DH</b>
+        </div>`;
+            });
+            showPage("games");
+        }
+
+        function goMain() { showPage("main") }
+        function goSubs() { showPage("subs") }
+
+        function add(name, price) {
+            cart.push({ name, price });
+            updateCart();
+        }
+
+        function updateCart() {
+            cartDiv.innerHTML = "";
+            let total = 0;
+            cart.forEach(i => {
+                total += i.price;
+                cartDiv.innerHTML += `
+        <div class="cart-item">
+            <span>${i.name}</span>
+            <b>${i.price} DH</b>
+        </div>`;
+            });
+            totalEl.innerText = total;
+            count.innerText = cart.length;
+        }
+
+        function resetCart() { cart = []; updateCart() }
+
+        function orderId() {
+            let d = new Date();
+            return "AGS-" + d.toISOString().replace(/[-:.TZ]/g, "").slice(0, 14);
+        }
+
+        function confirmOrder() {
+            if (cart.length < 3) {
+                alert("Veuillez sélectionner au minimum 3 articles");
+                return;
+            }
+
+            let id = orderId();
+            let date = new Date().toLocaleString("fr-FR");
+            let total = 0;
+            let html = `<center><h2>AMINE GAMES</h2>${date}<br>Commande: ${id}<hr></center>`;
+            cart.forEach(i => { total += i.price; html += `${i.name} - ${i.price} DH<br>` });
+            html += `<hr><b>TOTAL : ${total} DH</b><br>Merci 🙏`;
+
+            ticket.innerHTML = html;
+
+            sales.push({ id, date, total, items: cart });
+            localStorage.setItem("sales", JSON.stringify(sales));
+
+            window.print();
+            resetCart();
+        }
+
+        const cartDiv = document.getElementById("cart");
+        const totalEl = document.getElementById("total");
+        const count = document.getElementById("count");
+    </script>
+
+</body>
+
+</html>
